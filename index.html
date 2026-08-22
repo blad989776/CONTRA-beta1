@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CONTRA - Beta 1</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div id="gameContainer">
+        <canvas id="gameCanvas" width="800" height="600"></canvas>
+    </div>
+
+    <div id="ui">
+        <div id="hud">
+            <div class="hud-item">
+                <span class="label">ЖИЗНИ:</span>
+                <span id="lives" class="value">3</span>
+            </div>
+            <div class="hud-item">
+                <span class="label">ОЧКИ:</span>
+                <span id="score" class="value">0</span>
+            </div>
+            <div class="hud-item">
+                <span class="label">УРОВЕНЬ:</span>
+                <span id="level" class="value">1</span>
+            </div>
+            <div class="hud-item">
+                <span class="label">ОРУЖИЕ:</span>
+                <span id="weapon" class="value">ПУЛЕМЕТ</span>
+            </div>
+        </div>
+        <div id="message" class="message"></div>
+    </div>
+
+    <div id="pauseMenu" class="hidden">
+        <div class="menu-content">
+            <h1>ПАУЗА</h1>
+            <p>Нажмите ESC для продолжения</p>
+        </div>
+    </div>
+
+    <div id="gameOverMenu" class="hidden">
+        <div class="menu-content">
+            <h1>GAME OVER</h1>
+            <p>Ваш счет: <span id="finalScore">0</span></p>
+            <button onclick="location.reload()">Заново</button>
+        </div>
+    </div>
+
+    <script src="js/utils.js"></script>
+    <script src="js/weapon.js"></script>
+    <script src="js/player.js"></script>
+    <script src="js/enemy.js"></script>
+    <script src="js/level.js"></script>
+    <script src="js/game.js"></script>
+</body>
+</html>
