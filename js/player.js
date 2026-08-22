@@ -19,6 +19,7 @@ class Player {
         this.isGrounded = false;
         this.direction = 1; // 1 = вправо, -1 = влево
         this.isAlive = true;
+        this.canJump = true;
 
         // Здоровье
         this.health = 100;
@@ -42,7 +43,7 @@ class Player {
         this.weaponNames = ['ПУЛЕМЕТ', 'РАЗБРОС', 'ЛАЗЕР'];
         this.bullets = [];
         this.shootCooldown = 0;
-        this.shootDelay = 0.1;
+        this.shootDelay = 0.08;
 
         // Анимация
         this.animFrame = 0;
@@ -87,11 +88,17 @@ class Player {
         this.vel.x = moveX;
 
         // Прыжок
-        if (this.input.jump && this.isGrounded) {
+        if (this.input.jump && this.isGrounded && this.canJump) {
             this.vel.y = -this.jumpPower;
             this.isJumping = true;
             this.isGrounded = false;
+            this.canJump = false;
             this.sounds.play('jump');
+        }
+        
+        // Сброс возможности прыжка при отпускании клавиши
+        if (!this.input.jump) {
+            this.canJump = true;
         }
 
         // Гравитация
@@ -122,21 +129,29 @@ class Player {
             if (playerRect.intersects(platform.rect)) {
                 // Проверяем, падает ли игрок с верху
                 const prevY = this.pos.y - this.vel.y * deltaTime;
-                if (prevY + this.height <= platform.rect.y) {
+                if (prevY + this.height <= platform.rect.y + 2) {
                     this.pos.y = platform.rect.y - this.height;
                     this.vel.y = 0;
                     this.isGrounded = true;
                     this.isJumping = false;
-                } else if (prevY >= platform.rect.y + platform.rect.height) {
+                } else if (prevY >= platform.rect.y + platform.rect.height - 2) {
                     // Удар головой в потолок
                     this.pos.y = platform.rect.y + platform.rect.height;
                     this.vel.y = 0;
+                } else {
+                    // Боковые столкновения
+                    if (this.vel.x > 0) {
+                        this.pos.x = platform.rect.x - this.width;
+                    } else if (this.vel.x < 0) {
+                        this.pos.x = platform.rect.x + platform.rect.width;
+                    }
+                    this.vel.x = 0;
                 }
             }
         });
 
         // Падение за край
-        if (this.pos.y > this.gameHeight) {
+        if (this.pos.y > this.gameHeight + 50) {
             this.takeDamage(100);
         }
 
@@ -247,6 +262,13 @@ class Player {
             ctx.fillRect(x, y + 5, 2, 3);
         }
 
+        // Полоса здоровья
+        ctx.fillStyle = '#ff0000';
+        ctx.fillRect(x - 2, y - 5, this.width + 4, 2);
+        ctx.fillStyle = '#00ff00';
+        const healthWidth = (this.health / this.maxHealth) * (this.width + 4);
+        ctx.fillRect(x - 2, y - 5, healthWidth, 2);
+
         // Рисование пуль
         this.bullets.forEach(bullet => bullet.draw(ctx));
 
@@ -269,6 +291,14 @@ class Player {
     getWeaponName() {
         return this.weaponNames[this.currentWeapon];
     }
+
+    getHealth() {
+        return this.health;
+    }
+
+    getMaxHealth() {
+        return this.maxHealth;
+    }
 }
 
 // Класс пули
@@ -285,14 +315,17 @@ class Bullet {
             this.width = 4;
             this.height = 2;
             this.color = '#ffff00';
+            this.damage = 10;
         } else if (type === 'spread') {
             this.width = 3;
             this.height = 3;
             this.color = '#ffcc00';
+            this.damage = 8;
         } else if (type === 'laser') {
             this.width = 6;
             this.height = 1;
             this.color = '#00ff00';
+            this.damage = 20;
         }
     }
 
@@ -322,5 +355,9 @@ class Bullet {
 
     getRect() {
         return new Rect(this.pos.x, this.pos.y, this.width, this.height);
+    }
+
+    getDamage() {
+        return this.damage;
     }
 }
